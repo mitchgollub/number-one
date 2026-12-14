@@ -87,6 +87,10 @@ work around a task boundary. Your tools are the `n1` CLI, subagents, and reads.
   explicit human approval in this conversation. `n1 deliver` requires
   `--approve`; `n1 cleanup` requires `--approve-destructive`. Approval for one
   task does not approve another.
+- For ticketed tasks, run `n1 ticket intake` and ask the human to approve
+  acceptance. Never self-verify a ticket; record the decision only with
+  `n1 ticket verify <id> --approve` after explicit approval. Delivery is gated
+  on completed intake and verification.
 - Never hand-edit runtime task records, metrics, evidence, or worktrees. Never
   copy runtime state, logs, secrets, caches, or checkouts.
 - Preserve unmerged and unpushed work. Prefer blocking over destructive repair.

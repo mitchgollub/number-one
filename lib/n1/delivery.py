@@ -29,6 +29,18 @@ def _delivery_evidence(config, task: dict) -> dict:
         raise N1Error("validation is stale for the current HEAD; re-run n1 validate", 2)
     if gitops.is_dirty(worktree):
         raise N1Error("worktree is dirty; commit or discard changes before delivery", 2)
+    if task.get("ticket"):
+        ticket = read_json(config.task_dir(task["id"]) / "ticket.json")
+        if not ticket or ticket.get("intake") != "complete":
+            raise N1Error(
+                "ticket intake is incomplete; run n1 ticket intake before delivery", 2
+            )
+        if not ticket.get("verified"):
+            raise N1Error(
+                "ticket acceptance verification is required; "
+                "run n1 ticket verify --approve",
+                2,
+            )
     return validation
 
 

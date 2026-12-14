@@ -137,6 +137,7 @@ def create_task(
     brief=None,
     depends_on=None,
     checks=None,
+    ticket=None,
 ) -> dict:
     project = ProjectStore(config).get(project_name)
     title = str(title).strip()
@@ -170,6 +171,12 @@ def create_task(
     chosen_delivery = delivery or project.get("delivery") or config.get("delivery")
     if chosen_delivery not in DELIVERIES:
         raise N1Error("delivery must be 'local' or 'github-pr'")
+
+    ticket_data = None
+    if ticket:
+        from .tickets import parse_ticket
+
+        ticket_data = parse_ticket(ticket, project["path"])
 
     tier, rationale = resolve_tier(task_type, target_list, config, risk)
     model = model_for(tier, task_type, config)
@@ -208,6 +215,7 @@ def create_task(
         "brief": str(brief or "").strip(),
         "depends_on": dependency_ids,
         "checks": check_list,
+        "ticket": ticket_data,
         "owner": actor(),
         "route": route,
         "planned_route": {
@@ -304,6 +312,7 @@ def create_batch(config, project_name: str, specs) -> list[dict]:
             brief=spec.get("brief"),
             depends_on=dependencies,
             checks=spec.get("checks"),
+            ticket=spec.get("ticket"),
         )
         created[key] = task["id"]
         results.append(task)

@@ -51,7 +51,9 @@ registered project or changing the framework itself.
    record the verdict with `n1 review`.
 7. Finish only with `n1 task finish`. Report the status line. Delivery and
    cleanup happen only after explicit human approval.
-8. Escalate with `n1 task escalate --tier ... --justification ...` when reality
+8. For ticketed tasks, complete `n1 ticket intake` and require an explicit human
+   decision before `n1 ticket verify <id> --approve`. Delivery is gated on both.
+9. Escalate with `n1 task escalate --tier ... --justification ...` when reality
    differs from the plan. Preserve the planned route; never silently re-tier.
 
 ## Worker workflow

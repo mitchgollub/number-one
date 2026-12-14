@@ -9,7 +9,17 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import __version__, delivery, decisions, guards, metrics, routing, tasks, validation
+from . import (
+    __version__,
+    delivery,
+    decisions,
+    guards,
+    metrics,
+    routing,
+    tasks,
+    tickets,
+    validation,
+)
 from .checks import normalize_checks
 from .config import Config
 from .projects import ProjectStore
@@ -141,6 +151,7 @@ def cmd_task_new(config: Config, args) -> int:
         brief=args.brief,
         depends_on=args.depends,
         checks=_checks_from_args(args),
+        ticket=args.ticket,
     )
     if args.json:
         _print_json(task)
@@ -195,6 +206,8 @@ def cmd_task_show(config: Config, args) -> int:
     for item in task["acceptance"]:
         print(f"  - {item}")
     print("Depends on: " + (", ".join(task["depends_on"]) or "none"))
+    if task.get("ticket"):
+        print(f"Ticket: {task['ticket']['system']}:{task['ticket']['id']}")
     print(f"Worktree: {task['worktree']}")
     print(f"Branch: {task['branch']} (base {task['base_branch']})")
     if validation_doc:
@@ -365,6 +378,34 @@ def cmd_guard_write(config: Config, args) -> int:
         return 0
     print(f"deny: {reason}", file=sys.stderr)
     return 3
+
+
+def cmd_ticket_show(config: Config, args) -> int:
+    document = tickets.get_ticket(config, args.id)
+    _print_json(document)
+    return 0
+
+
+def cmd_ticket_intake(config: Config, args) -> int:
+    document = tickets.intake_ticket(
+        config, args.id, title=args.title, body=args.body
+    )
+    print(
+        f"ticket intake complete: {document['system']}:{document['id']} "
+        f"({document['intake_source']})"
+    )
+    if document.get("title"):
+        print(f"  {document['title']}")
+    return 0
+
+
+def cmd_ticket_verify(config: Config, args) -> int:
+    document = tickets.verify_ticket(config, args.id, note=args.note or "")
+    print(
+        f"ticket acceptance verified: {document['system']}:{document['id']} "
+        f"by {document['verified_by']}"
+    )
+    return 0
 
 
 def cmd_deliver(config: Config, args) -> int:
@@ -546,6 +587,7 @@ def build_parser() -> argparse.ArgumentParser:
     task_new.add_argument("--accept", action="append", default=[])
     task_new.add_argument("--brief", default=None)
     task_new.add_argument("--depends", action="append", default=[])
+    task_new.add_argument("--ticket", default=None)
     task_new.add_argument("--check-command", action="append", default=[])
     task_new.add_argument("--full-check-command", action="append", default=[])
     task_new.add_argument("--batch", default=None)
@@ -649,6 +691,22 @@ def build_parser() -> argparse.ArgumentParser:
     guard_write.add_argument("--task", required=True)
     guard_write.add_argument("--path", required=True)
     guard_write.set_defaults(handler=cmd_guard_write)
+
+    ticket = subparsers.add_parser("ticket", help="ticket intake and acceptance")
+    ticket_sub = ticket.add_subparsers(dest="ticket_command", required=True)
+    ticket_show = ticket_sub.add_parser("show")
+    ticket_show.add_argument("id")
+    ticket_show.set_defaults(handler=cmd_ticket_show)
+    ticket_intake = ticket_sub.add_parser("intake")
+    ticket_intake.add_argument("id")
+    ticket_intake.add_argument("--title", default=None)
+    ticket_intake.add_argument("--body", default=None)
+    ticket_intake.set_defaults(handler=cmd_ticket_intake)
+    ticket_verify = ticket_sub.add_parser("verify")
+    ticket_verify.add_argument("id")
+    ticket_verify.add_argument("--approve", action="store_true", required=True)
+    ticket_verify.add_argument("--note", default="")
+    ticket_verify.set_defaults(handler=cmd_ticket_verify)
 
     deliver = subparsers.add_parser("deliver", help="deliver a completed task")
     deliver.add_argument("id")

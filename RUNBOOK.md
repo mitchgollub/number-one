@@ -168,6 +168,38 @@ PR delivery requires exact-head full-suite merge readiness, an `origin` remote,
 and `gh`. Without `--approve` nothing is delivered. Push and PR creation are
 external mutations under that approval.
 
+## 6b. Ticket intake and acceptance
+
+Link a ticket when scaffolding:
+
+```bash
+./bin/n1 task new ... --ticket github:42
+./bin/n1 task new ... --ticket https://dev.azure.com/org/project/_workitems/edit/123
+```
+
+Intake through the host tools (read-only):
+
+```bash
+./bin/n1 ticket intake <id>
+```
+
+If `gh`/`az` is unavailable or offline, record the ticket metadata manually:
+
+```bash
+./bin/n1 ticket intake <id> --title "Admin SSO" --body "Admins must use SSO."
+```
+
+Verify acceptance before delivery:
+
+```bash
+./bin/n1 ticket verify <id> --approve --note "Product owner accepted on UAT"
+./bin/n1 ticket show <id>
+```
+
+Delivery is refused for a ticketed task until intake is complete and acceptance
+is explicitly verified. Verification is recorded with the actor, note, and the
+current task commit.
+
 ## 7. Cleanup
 
 Only after the branch is merged:
@@ -274,5 +306,5 @@ PYTHONPATH=lib python3 -m unittest discover -s tests -v
 
 The suite covers registration and validation failures, routing and escalation,
 scaffolding and batch dependencies, guards, fail-closed validation, review
-gating, away-team sandbox drift, recovery, cleanup preservation, and metrics
-idempotency/import filtering.
+gating, away-team sandbox drift, recovery, cleanup preservation, ticket intake
+and verification gates, and metrics idempotency/import filtering.

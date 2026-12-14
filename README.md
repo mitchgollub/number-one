@@ -113,6 +113,7 @@ Every task records:
 - type (`engage`, `repair`, `away`) and delivery (`local`, `github-pr`);
 - risk tier, current model route, and a separate immutable planned route;
 - dependencies, owner, checks, and review requirement;
+- an optional host-aware ticket reference with intake and acceptance state;
 - isolated branch `n1/<task-id>` and worktree;
 - status as `done:`, `blocked:`, or `failed:` when terminal.
 
@@ -205,6 +206,26 @@ commit. Use `n1 review <id> --reviewer <name> --approve|--reject`.
   task, and a branch already merged into the base branch. Unmerged commits are
   preserved.
 
+### Tickets
+
+Tasks may link a GitHub issue or Azure DevOps work item with `--ticket`.
+Acceptance verification is a delivery gate for ticketed tasks:
+
+```bash
+./bin/n1 task new ... --ticket github:42
+# or --ticket https://dev.azure.com/org/project/_workitems/edit/123
+
+./bin/n1 ticket intake <id>                 # host-aware read via gh/az
+./bin/n1 ticket intake <id> --title "..." --body "..."   # manual fallback
+./bin/n1 ticket verify <id> --approve --note "UAT passed"
+```
+
+`ticket intake` reads metadata through `gh` for GitHub or `az boards` for ADO
+when available, and supports manual intake otherwise. Plain numeric ids infer
+the host from the project's `origin` remote; `github:<id>` and `ado:<id>` are
+always explicit. Intake is read-only; acceptance verification requires an
+explicit `--approve` and is required before delivery when a ticket is linked.
+
 ## Metrics
 
 Metrics are append-only JSONL under `runtime/metrics/events.jsonl`, written
@@ -293,5 +314,6 @@ PYTHONPATH=lib python3 -m unittest discover -s tests -v
 
 The tests create disposable Git repositories and exercise project registration,
 routing, scaffolding, guards, validation gates, reviews, away-team sandboxes,
-recovery, cleanup preservation, metrics idempotency, and SQLite import filtering.
-No network or external integrations are required.
+recovery, cleanup preservation, ticket intake/verification gates, metrics
+idempotency, and SQLite import filtering. No network or external integrations
+are required.
