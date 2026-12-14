@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "coordinator",
+  "model": "opencode/deepseek-v4.1-flash-free#high",
+  "instructions": ["RUNBOOK.md"],
+  "permissions": [
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr *", "effect": "ask" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" }
+  ],
+  "experimental": {
+    "todo": true
+  }
+}

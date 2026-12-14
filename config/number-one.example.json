@@ -1,0 +1,38 @@
+{
+  "baseBranch": "main",
+  "delivery": "local",
+  "worktreeRoot": "worktrees",
+  "checks": [],
+  "sensitivePatterns": [
+    "auth/**",
+    "**/auth/**",
+    "secrets/**",
+    "**/secrets/**",
+    "**/*.pem",
+    "**/*.key",
+    "migrations/**",
+    "**/migrations/**",
+    ".github/workflows/**",
+    "infra/**",
+    "**/infra/**"
+  ],
+  "models": {
+    "coordinator": "opencode/deepseek-v4.1-flash-free#high",
+    "planner": "opencode/muse-ember-1.1-free#high",
+    "reviewer": "opencode/subq-savant-1.4-free#high",
+    "mechanical": "arc-gpu/qwen2.5-coder-7b-instruct-q4_k_m#high",
+    "standard": "opencode/deepseek-v4.1-flash-free#high",
+    "high-risk": "opencode/deepseek-v4.1-flash-free#max",
+    "away": "opencode/nemotron-3.5-super-vl-free#xhigh"
+  },
+  "requireReview": {
+    "highRisk": true,
+    "githubPr": true,
+    "away": false
+  },
+  "validation": {
+    "timeoutSeconds": 600,
+    "outputTailChars": 8000,
+    "affectedNxCommand": ""
+  }
+}
