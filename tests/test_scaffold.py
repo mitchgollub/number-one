@@ -40,6 +40,15 @@ class ScaffoldTests(N1TestCase):
         )
         self.assertIn("outside the assigned task targets", denied.stderr)
 
+    def test_guard_rejects_wrong_worktree_branch(self):
+        self.add_project()
+        task = self.new_task()
+        self.git(task["worktree"], "checkout", "-b", "other-branch")
+        denied = self.fails(
+            "guard", "write", "--task", task["id"], "--path", "README.md", code=3
+        )
+        self.assertIn("worktree is on branch other-branch", denied.stderr)
+
     def test_status_lifecycle_and_prefixes(self):
         self.add_project()
         task = self.new_task()

@@ -81,6 +81,11 @@ def check_write(config, task_id: str, path: str) -> tuple[bool, str]:
         return deny("path is outside the assigned task targets")
     if not worktree.exists():
         return deny("task worktree is missing")
+    actual_branch = gitops.current_branch(worktree)
+    if actual_branch != task["branch"]:
+        return deny(
+            f"worktree is on branch {actual_branch}, expected {task['branch']}"
+        )
 
     if task["type"] == "away":
         sandbox = read_json(config.task_dir(task_id) / "sandbox.json")

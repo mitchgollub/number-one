@@ -518,6 +518,13 @@ def recover_task(config, task_id: str) -> tuple[dict, str]:
     worktree = Path(task["worktree"])
 
     if worktree.exists() and gitops.is_registered_worktree(project["path"], worktree):
+        actual_branch = gitops.current_branch(worktree)
+        if actual_branch != task["branch"]:
+            raise N1Error(
+                f"worktree is on branch {actual_branch}, expected {task['branch']}; "
+                "refusing non-destructive recovery",
+                2,
+            )
         return task, "worktree already present"
     if worktree.exists():
         if worktree.is_dir() and not any(worktree.iterdir()):
